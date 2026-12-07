@@ -9,7 +9,7 @@ Every number in this README comes from an actual run recorded in `artifacts/metr
 ---
 
 ## Contents
-1. [Problem statement](#1-problem-statement) · 2. [Business use case](#2-business-use-case) · 3. [Key features](#3-key-features) · 4. [Technology stack](#4-technology-stack) · 5. [Architecture](#5-architecture) · 6. [End-to-end workflow](#6-end-to-end-workflow) · 7. [Dataset](#7-dataset) · 8. [ML methodology](#8-ml-methodology) · 9. [DL methodology](#9-dl-methodology) · 10. [Results](#10-results) · 11. [Explainability](#11-explainability) · 12. [MLOps](#12-mlops) · 13. [Monitoring & drift](#13-monitoring--drift-detection) · 14. [API](#14-api-documentation) · 15. [Screenshots](#15-dashboard--application-screenshots) · 16. [Installation (Windows CMD)](#16-installation--windows-cmd) · 17. [VS Code](#17-running-in-vs-code) · 18. [Docker](#18-docker) · 19. [Testing](#19-testing) · 20. [Project structure](#20-project-structure) · 21. [Limitations](#21-limitations) · 22. [Future work](#22-future-improvements)
+1. [Problem statement](#1-problem-statement) · 2. [Business use case](#2-business-use-case) · 3. [Key features](#3-key-features) · 4. [Technology stack](#4-technology-stack) · 5. [Architecture](#5-architecture) · 6. [End-to-end workflow](#6-end-to-end-workflow) · 7. [Dataset](#7-dataset) · 8. [ML methodology](#8-ml-methodology) · 9. [DL methodology](#9-dl-methodology) · 10. [Results](#10-results) · 11. [Explainability](#11-explainability) · 12. [MLOps](#12-mlops) · 13. [Monitoring & drift](#13-monitoring--drift-detection) · 14. [API](#14-api-documentation) · 15. [Screenshots](#15-dashboard--application-screenshots) · 16. [Installation (Windows CMD)](#16-installation--windows-cmd) · 17. [Docker](#17-docker) · 18. [Testing](#18-testing) · 19. [Project structure](#19-project-structure) ·
 
 ---
 
@@ -276,13 +276,7 @@ The ZIP ships with trained artifacts, so steps 4–6 are optional: running `pyth
 
 **MLflow UI**: `mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000`, then open http://127.0.0.1:5000.
 
-## 17. Running in VS Code
-1. **File → Open Folder…** and select the project folder.
-2. **Ctrl+Shift+P → Python: Select Interpreter → `.venv\Scripts\python.exe`**.
-3. Open a terminal (**Ctrl+`**), choose **Command Prompt** from the terminal drop-down, and run the commands above. Use the **+** button for the second terminal (dashboard).
-4. Tests: in the **Testing** panel, configure *pytest* with folder `tests`.
-
-## 18. Docker
+## 17. Docker
 ```cmd
 copy .env.example .env
 docker compose up --build
@@ -293,7 +287,7 @@ docker compose up --build
 
 Start-up order is health-gated: `postgres` (healthy) → `bootstrap` (loads 265,256 readings and drift history, then exits 0) → `api` (healthy) → `frontend`. The images run as a non-root user, models are mounted read-only, and secrets come only from `.env`. If your network intercepts TLS (corporate proxy), put its CA certificate in `docker/certs/` before building.
 
-## 19. Testing
+## 18. Testing
 ```cmd
 pytest                     :: 61 tests: unit + integration + API
 pytest --cov               :: coverage report
@@ -305,7 +299,7 @@ ruff check src app tests frontend scripts
 
 Results: [`TEST_REPORT.md`](TEST_REPORT.md) and the raw output in `reports/test_results.txt` (**61 passed, 80% line coverage**).
 
-## 20. Project structure
+## 19. Project structure
 ```
 TurboSentinel/
 ├── app/                     FastAPI service
@@ -340,22 +334,4 @@ TurboSentinel/
 └── README.md · TEST_REPORT.md · RESUME_BULLETS.md
 ```
 
-## 21. Limitations
-* **The data is simulated.** C-MAPSS comes from a physics simulator. Real engine telemetry adds sensor faults, maintenance events and partial observability that this project does not model.
-* **The base task is easy for engineered features.** On the single-condition fleet, model differences are within the bootstrap CIs, and the DL models did not beat the boosted trees.
-* **The test fleet is small for engine-level claims.** 45 test engines enter their failure window, and lead time is capped by the 30-cycle horizon definition.
-* **The cost ratio is an assumption.** The 10:1 ratio sets the threshold. It is not an estimate of real maintenance cost.
-* **Model and tracking stores are local.** Models are served from a local bundle, and MLflow runs on local SQLite plus files. Artifact URIs in the shipped `mlflow.db` point to the original build machine, so the runs, metrics and registry entries are browsable on another machine, but logged artifacts may not open there. Re-running training regenerates them locally.
-* **Validation environment.** This build was validated on Linux (Python 3.11, CPU, Docker Engine 29). Windows CMD commands are provided, and the code avoids OS-specific paths, but it has **not** been executed on Windows or on a GPU (see TEST_REPORT.md).
-* **Security is demo-grade.** There is a single user account from `.env`, and no rate limiting or TLS termination. A production deployment needs an identity provider and a reverse proxy.
-
-## 22. Future improvements
-* Multi-horizon or survival-analysis output (hazard over 10/30/50 cycles) instead of one fixed window.
-* Conformal prediction intervals for RUL.
-* Feature store and streaming ingestion (Kafka) to replace batch replay.
-* Prometheus/Grafana metrics, and a remote MLflow artifact store such as S3/MinIO.
-* Canary rollout of the challenger, with shadow scoring before promotion.
-* Validation on real fleet data (for example, N-CMAPSS flight-level data).
-
----
 Data: NASA Prognostics Center of Excellence, C-MAPSS. Diagrams and code: MIT License. Author: Roohii Bbindal.
