@@ -1,0 +1,23 @@
+# environments & secrets
+.venv/
+venv/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+# data & large artefacts are versioned by DVC, not git
+/data/raw
+/data/interim
+/data/processed
+/data/*.db
+/artifacts/models_challenger
+/artifacts/models_previous
+mlruns/
+mlflow.db
+*.zip
+.DS_Store
+.ipynb_checkpoints/
+docker/certs/*.crt

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "turbosentinel"
+version = "1.0.0"
+description = "Predictive maintenance intelligence for turbofan fleets: ML + DL failure-window prediction, RUL, drift monitoring"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { text = "MIT" }
+authors = [{ name = "Roohii Bbindal" }]
+
+[tool.setuptools.packages.find]
+include = ["src*", "app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = [
+  "ignore::DeprecationWarning",
+  "ignore::FutureWarning",
+  "ignore::UserWarning",
+  "ignore::PendingDeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+extend-exclude = ["notebooks", "mlruns"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["B008", "E402"]
+
+[tool.coverage.run]
+source = ["src", "app"]
+omit = ["src/training/train.py", "src/training/retrain.py", "src/monitoring/simulate.py", "src/data/download.py"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/generate_diagrams.py" = ["E501"]
+"docs/architecture/source/*" = ["E501", "E741"]
+"frontend/*" = ["E741"]

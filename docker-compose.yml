@@ -1,0 +1,73 @@
+# Full stack: PostgreSQL + one-shot DB bootstrap + FastAPI + Streamlit + MLflow UI.
+#   docker compose up --build
+# Requires trained artifacts (artifacts/, data/interim/) - shipped in the ZIP, or run `make pipeline`.
+name: turbosentinel
+
+x-app-env: &app-env
+  DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-turbo}:${POSTGRES_PASSWORD:-turbo-local}@postgres:5432/turbosentinel
+  MODEL_DIR: /app/artifacts/models
+  ENVIRONMENT: docker
+  LOG_FORMAT: json
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: turbosentinel
+      POSTGRES_USER: ${POSTGRES_USER:-turbo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-turbo-local}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-turbo} -d turbosentinel"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  bootstrap:            # loads telemetry + monitoring history into PostgreSQL, then exits
+    build: { context: ., target: api }
+    command: ["python", "-m", "src.data.bootstrap"]
+    environment: *app-env
+    volumes:
+      - ./data/interim:/app/data/interim:ro
+      - ./artifacts:/app/artifacts:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build: { context: ., target: api }
+    env_file: [.env]
+    environment: *app-env
+    ports: ["8000:8000"]
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+      - ./data/monitoring:/app/data/monitoring:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+      bootstrap: { condition: service_completed_successfully }
+
+  frontend:
+    build: { context: ., target: frontend }
+    env_file: [.env]
+    environment:
+      API_URL: http://api:8000
+    ports: ["8501:8501"]
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+      - ./data/interim:/app/data/interim:ro
+      - ./reports:/app/reports:ro
+      - ./docs:/app/docs:ro
+      - ./mlflow.db:/app/mlflow.db:ro
+    depends_on:
+      api: { condition: service_healthy }
+
+  mlflow:               # optional: docker compose --profile mlops up
+    build: { context: ., target: mlflow }
+    ports: ["5000:5000"]
+    volumes:
+      - ./mlflow.db:/mlflow/mlflow.db
+      - ./mlruns:/mlflow/mlruns
+    profiles: ["mlops"]
+
+volumes:
+  pgdata:

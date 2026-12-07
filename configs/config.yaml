@@ -1,0 +1,57 @@
+# TurboSentinel pipeline configuration.
+# Every script reads this file through src.utils.config.load_config(),
+# so experiments are reproducible from a single source of truth.
+
+project:
+  name: turbosentinel
+  seed: 42
+
+data:
+  # NASA C-MAPSS turbofan run-to-failure simulation data (public domain, NASA PCoE).
+  # Mirrors are tried in order; files are checked against SHA-256 checksums.
+  mirrors:
+    - https://raw.githubusercontent.com/hankroark/Turbofan-Engine-Degradation/master/CMAPSSData
+  subsets_base: [FD001, FD003]        # single operating condition -> base training domain
+  subsets_shift: [FD002, FD004]       # six operating conditions  -> real covariate shift
+  raw_dir: data/raw
+  interim_dir: data/interim
+  processed_dir: data/processed
+  monitoring_dir: data/monitoring
+
+labels:
+  horizon_cycles: 30                  # positive class = engine fails within the next 30 cycles
+  rul_cap: 125                        # piece-wise linear RUL cap used for the RUL regressor
+
+features:
+  window: 30                          # cycles of history fed to every model
+  sensors: [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21]
+  op_settings: [op1, op2, op3]
+  variance_threshold: 1.0e-6          # drop constant sensors: within-regime std/|mean| below this
+  correlation_threshold: 0.98         # drop one of every pair of window features above this |rho|
+  outlier_clip_quantiles: [0.001, 0.999]
+  regime_clusters_base: 1             # operating regimes known to the base model
+  regime_clusters_retrain: 6          # regimes learned when retraining on the shifted domain
+
+split:
+  val_fraction: 0.2                   # fraction of training ENGINES (grouped) held out for validation
+
+training:
+  optuna_trials_gbm: 30
+  optuna_trials_dl: 8
+  dl:
+    epochs: 30
+    patience: 6
+    batch_size: 256
+    lr: 0.001
+  threshold_objective: cost           # pick the alert threshold on validation by expected cost
+  cost_false_negative: 10.0           # illustrative relative cost of a missed in-window failure
+  cost_false_positive: 1.0            # illustrative relative cost of an unnecessary inspection
+
+mlflow:
+  experiment: turbosentinel
+  registered_model: turbosentinel-failure-classifier
+
+monitoring:
+  psi_warn: 0.1
+  psi_alert: 0.25
+  drift_share_alert: 0.3              # alert when >30% of monitored features drift

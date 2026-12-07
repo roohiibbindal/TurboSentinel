@@ -1,0 +1,13 @@
+{
+  "rows": 265256,
+  "engines": 1416,
+  "missing_values_total": 0,
+  "duplicate_engine_cycles": 0,
+  "non_contiguous_engines": 0,
+  "iqr3_outliers_by_column": {
+    "s13": 31909,
+    "s14": 1405
+  },
+  "constant_columns": [],
+  "schema_valid": true
+}

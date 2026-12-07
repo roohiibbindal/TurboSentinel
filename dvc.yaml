@@ -1,0 +1,58 @@
+# Reproducible pipeline:  dvc repro      (only stale stages re-run)
+stages:
+  download:
+    cmd: python -m src.data.download
+    deps: [src/data/download.py]
+    outs: [data/raw]
+  ingest:
+    cmd: python -m src.data.ingest --to-db
+    deps: [data/raw, src/data/ingest.py, src/data/validation.py]
+    params:
+      - configs/config.yaml:
+          - labels
+    outs: [data/interim/cmapss_labelled.parquet]
+  eda:
+    cmd: python -m src.data.eda
+    deps: [data/interim/cmapss_labelled.parquet, src/data/eda.py]
+    outs:
+      - reports/eda_summary.json: {cache: false}
+  features:
+    cmd: python -m src.features.build
+    deps: [data/interim/cmapss_labelled.parquet, src/features]
+    params:
+      - configs/config.yaml:
+          - features
+          - split
+    outs: [data/processed, artifacts/models/feature_pipeline.joblib]
+  train:
+    cmd: python -m src.training.train
+    deps: [data/processed, src/training, src/evaluation, src/inference]
+    params:
+      - configs/config.yaml:
+          - training
+    outs:
+      - artifacts/models/lightgbm_optuna.joblib
+      - artifacts/models/logistic_regression.joblib
+      - artifacts/models/lstm_attention.pt
+      - artifacts/models/temporal_cnn.pt
+      - artifacts/models/rul_lightgbm.joblib
+      - data/monitoring/reference.parquet
+    metrics:
+      - artifacts/metrics/model_comparison.json: {cache: false}
+      - artifacts/metrics/rul_metrics.json: {cache: false}
+  monitor:
+    cmd: python -m src.monitoring.simulate
+    deps: [artifacts/models/logistic_regression.joblib, data/monitoring/reference.parquet, src/monitoring]
+    params:
+      - configs/config.yaml:
+          - monitoring
+    outs:
+      - artifacts/metrics/monitoring_decision_base.json: {cache: false}
+    metrics:
+      - artifacts/metrics/monitoring_base.json: {cache: false}
+  retrain:
+    cmd: python -m src.training.retrain --epochs 10
+    deps: [artifacts/metrics/monitoring_decision_base.json, src/training/retrain.py]
+    outs: [artifacts/models_challenger]
+    metrics:
+      - artifacts/metrics/retrain_report.json: {cache: false}

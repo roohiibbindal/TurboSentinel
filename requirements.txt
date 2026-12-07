@@ -1,0 +1,36 @@
+# TurboSentinel - full workflow (pipeline, training, API, dashboard, MLOps).
+# Python 3.11 or 3.12. Tested on Python 3.11 (Linux) - see TEST_REPORT.md.
+# CPU PyTorch is installed by default. For an NVIDIA GPU see README -> "Optional GPU".
+numpy==2.4.6
+pandas==2.3.3            # evidently 0.7 is not yet compatible with pandas 3
+pyarrow==26.0.1
+scipy==1.17.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+xgboost==3.2.0
+torch==2.15.0
+optuna==5.1.0
+shap==0.51.0
+matplotlib==3.11.2
+pandera==0.36.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+pyyaml==6.0.4
+joblib==1.6.0
+python-dotenv==1.2.4
+sqlalchemy==2.1.10
+psycopg2-binary==2.9.13
+# MLOps
+mlflow==3.18.0
+dvc==3.67.1
+evidently==0.7.23
+# Serving
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+python-multipart==0.0.34
+pyjwt==2.15.1
+bcrypt==5.1.0
+requests==2.34.2
+# Dashboard
+streamlit==1.68.0
+plotly==5.24.1

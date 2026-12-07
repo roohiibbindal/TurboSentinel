@@ -1,0 +1,42 @@
+name: Scheduled monitoring & retraining
+
+# Weekly: re-run drift monitoring; if it recommends retraining, train a challenger
+# and publish the champion/challenger gate report as a build artifact for review.
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+jobs:
+  monitor-retrain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      FORCE_CPU: "1"
+      LOG_FORMAT: text
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: |
+          pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+      - name: Rebuild data and models (DVC pipeline)
+        run: |
+          dvc init --no-scm -f
+          dvc repro monitor
+      - name: Decide
+        id: decide
+        run: |
+          python -c "import json;d=json.load(open('artifacts/metrics/monitoring_decision_base.json'));print('retrain=' + str(d['retraining_recommended']).lower())" >> "$GITHUB_OUTPUT"
+      - name: Retrain challenger
+        if: steps.decide.outputs.retrain == 'true'
+        run: dvc repro retrain
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monitoring-and-retraining
+          path: |
+            artifacts/metrics/monitoring_base.json
+            artifacts/metrics/monitoring_decision_base.json
+            artifacts/metrics/retrain_report.json
+            reports/monitoring/

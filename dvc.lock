@@ -1,0 +1,118 @@
+schema: '2.0'
+stages:
+  download:
+    cmd: python -m src.data.download
+    deps:
+    - path: src/data/download.py
+      hash: md5
+      md5: 6cbf3a13767d2d6dc00c471bb84ea670
+      size: 4167
+    outs:
+    - path: data/raw
+      hash: md5
+      md5: 4f031cda497f36cac6922c0e7238b1f9.dir
+      size: 44913306
+      nfiles: 12
+  ingest:
+    cmd: python -m src.data.ingest --to-db
+    deps:
+    - path: data/raw
+      hash: md5
+      md5: 4f031cda497f36cac6922c0e7238b1f9.dir
+      size: 44913306
+      nfiles: 12
+    - path: src/data/ingest.py
+      hash: md5
+      md5: 616670525f7595bfdd3c7505fc857c9b
+      size: 3822
+    - path: src/data/validation.py
+      hash: md5
+      md5: 3de1b045cf736b041077504eab54bd46
+      size: 4225
+    params:
+      configs/config.yaml:
+        labels:
+          horizon_cycles: 30
+          rul_cap: 125
+    outs:
+    - path: data/interim/cmapss_labelled.parquet
+      hash: md5
+      md5: b6002eeaf93d4b777bf972346615f2ee
+      size: 7430993
+  eda:
+    cmd: python -m src.data.eda
+    deps:
+    - path: data/interim/cmapss_labelled.parquet
+      hash: md5
+      md5: b6002eeaf93d4b777bf972346615f2ee
+      size: 7430993
+    - path: src/data/eda.py
+      hash: md5
+      md5: 8019d30676de7771e3562f291b114c51
+      size: 4527
+    outs:
+    - path: reports/eda_summary.json
+      hash: md5
+      md5: 9f2bf92ad715677be8a425bf8a5617f4
+      size: 1938
+  features:
+    cmd: python -m src.features.build
+    deps:
+    - path: data/interim/cmapss_labelled.parquet
+      hash: md5
+      md5: b6002eeaf93d4b777bf972346615f2ee
+      size: 7430993
+    - path: src/features
+      hash: md5
+      md5: c83a5d5092956530818bf259a17233a4.dir
+      size: 43029
+      nfiles: 10
+    params:
+      configs/config.yaml:
+        features:
+          window: 30
+          sensors:
+          - s1
+          - s2
+          - s3
+          - s4
+          - s5
+          - s6
+          - s7
+          - s8
+          - s9
+          - s10
+          - s11
+          - s12
+          - s13
+          - s14
+          - s15
+          - s16
+          - s17
+          - s18
+          - s19
+          - s20
+          - s21
+          op_settings:
+          - op1
+          - op2
+          - op3
+          variance_threshold: 1e-06
+          correlation_threshold: 0.98
+          outlier_clip_quantiles:
+          - 0.001
+          - 0.999
+          regime_clusters_base: 1
+          regime_clusters_retrain: 6
+        split:
+          val_fraction: 0.2
+    outs:
+    - path: artifacts/models/feature_pipeline.joblib
+      hash: md5
+      md5: 69d115a8547de25aa5f900af70ea8e34
+      size: 2965
+    - path: data/processed
+      hash: md5
+      md5: 3bd0adfdab82fe4624b1ced5742f8244.dir
+      size: 163751355
+      nfiles: 7

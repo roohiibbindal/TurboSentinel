@@ -1,0 +1,15 @@
+.venv
+venv
+**/__pycache__
+data
+artifacts
+mlruns
+mlflow.db
+reports
+screenshots
+docs
+notebooks
+.git
+.dvc/cache
+*.zip
+.env

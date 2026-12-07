@@ -1,0 +1,124 @@
+# pytest run 2026-12-07T13:40:36+05:30 | Python 3.11.18 | Linux
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- /home/claude/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/claude/TurboSentinel
+configfile: pyproject.toml
+testpaths: tests
+plugins: typeguard-4.7.0, platformdirs-4.14.9, Faker-40.69.0, anyio-4.16.0, cov-7.1.0, hydra-core-1.3.8
+collecting ... collected 61 items
+tests/api/test_api.py::test_health PASSED                                [  1%]
+tests/api/test_api.py::test_openapi_docs PASSED                          [  3%]
+tests/api/test_api.py::test_bad_credentials PASSED                       [  4%]
+tests/api/test_api.py::test_predict_requires_token PASSED                [  6%]
+tests/api/test_api.py::test_predict_success PASSED                       [  8%]
+tests/api/test_api.py::test_predict_each_served_model PASSED             [  9%]
+tests/api/test_api.py::test_unknown_model_is_400 PASSED                  [ 11%]
+tests/api/test_api.py::test_out_of_range_input_is_422 PASSED             [ 13%]
+tests/api/test_api.py::test_batch_predict PASSED                         [ 14%]
+tests/api/test_api.py::test_prediction_log_and_monitoring PASSED         [ 16%]
+tests/api/test_api.py::test_model_info_and_reload PASSED                 [ 18%]
+tests/integration/test_pipeline.py::test_tree_model_separates_synthetic_failures PASSED [ 19%]
+tests/integration/test_pipeline.py::test_predictor_end_to_end[lightgbm_optuna] PASSED [ 21%]
+tests/integration/test_pipeline.py::test_predictor_end_to_end[logistic_regression] PASSED [ 22%]
+tests/integration/test_pipeline.py::test_predictor_end_to_end[lstm_attention] PASSED [ 24%]
+tests/integration/test_pipeline.py::test_predictor_end_to_end[ensemble_lgbm_lstm] PASSED [ 26%]
+tests/integration/test_pipeline.py::test_predictor_handles_short_history PASSED [ 27%]
+tests/integration/test_pipeline.py::test_unknown_model_raises PASSED     [ 29%]
+tests/integration/test_pipeline.py::test_missing_bundle_raises PASSED    [ 31%]
+tests/integration/test_pipeline.py::test_database_roundtrip PASSED       [ 32%]
+tests/integration/test_training_components.py::test_baselines_and_ensembles PASSED [ 34%]
+tests/integration/test_training_components.py::test_optuna_tunes_lightgbm PASSED [ 36%]
+tests/integration/test_training_components.py::test_rul_regressor_is_reasonable PASSED [ 37%]
+tests/integration/test_training_components.py::test_plots_are_written PASSED [ 39%]
+tests/integration/test_training_components.py::test_operational_snapshot_truncates_each_engine PASSED [ 40%]
+tests/unit/test_data.py::test_raw_file_has_26_columns PASSED             [ 42%]
+tests/unit/test_data.py::test_train_rul_counts_down_to_zero PASSED       [ 44%]
+tests/unit/test_data.py::test_test_rul_uses_published_cut_rul PASSED     [ 45%]
+tests/unit/test_data.py::test_label_is_rul_within_horizon PASSED         [ 47%]
+tests/unit/test_data.py::test_validation_accepts_clean_data PASSED       [ 49%]
+tests/unit/test_data.py::test_validation_rejects_out_of_range_sensor PASSED [ 50%]
+tests/unit/test_data.py::test_cycle_gap_is_detected PASSED               [ 52%]
+tests/unit/test_data.py::test_quality_report PASSED                      [ 54%]
+tests/unit/test_data.py::test_grouped_split_has_no_engine_leakage PASSED [ 55%]
+tests/unit/test_features.py::test_constant_sensors_are_dropped PASSED    [ 57%]
+tests/unit/test_features.py::test_transform_standardises_train PASSED    [ 59%]
+tests/unit/test_features.py::test_missing_values_are_imputed PASSED      [ 60%]
+tests/unit/test_features.py::test_outliers_are_clipped_to_training_quantiles PASSED [ 62%]
+tests/unit/test_features.py::test_regime_clustering_learns_k_regimes PASSED [ 63%]
+tests/unit/test_features.py::test_sequences_shape_and_left_padding PASSED [ 65%]
+tests/unit/test_features.py::test_window_features_slope_of_ramp_is_one PASSED [ 67%]
+tests/unit/test_features.py::test_pipeline_transform_is_consistent PASSED [ 68%]
+tests/unit/test_features.py::test_correlation_filter_removes_redundant_features PASSED [ 70%]
+tests/unit/test_metrics_and_drift.py::test_classification_metrics_perfect PASSED [ 72%]
+tests/unit/test_metrics_and_drift.py::test_cost_threshold_prefers_recall_when_misses_are_expensive PASSED [ 73%]
+tests/unit/test_metrics_and_drift.py::test_engine_level_metrics PASSED   [ 75%]
+tests/unit/test_metrics_and_drift.py::test_bootstrap_ci_brackets_point_estimate PASSED [ 77%]
+tests/unit/test_metrics_and_drift.py::test_champion_parsimony_tie_break PASSED [ 78%]
+tests/unit/test_metrics_and_drift.py::test_nasa_score_penalises_late_more PASSED [ 80%]
+tests/unit/test_metrics_and_drift.py::test_psi_identical_vs_shifted PASSED [ 81%]
+tests/unit/test_metrics_and_drift.py::test_monitor_batch_flags_shift PASSED [ 83%]
+tests/unit/test_models_and_schemas.py::test_forward_shape[net0] PASSED   [ 85%]
+tests/unit/test_models_and_schemas.py::test_forward_shape[net1] PASSED   [ 86%]
+tests/unit/test_models_and_schemas.py::test_checkpoint_roundtrip PASSED  [ 88%]
+tests/unit/test_models_and_schemas.py::test_training_loop_learns_separable_signal PASSED [ 90%]
+tests/unit/test_models_and_schemas.py::test_cycle_reading_accepts_valid PASSED [ 91%]
+tests/unit/test_models_and_schemas.py::test_cycle_reading_rejects_out_of_range PASSED [ 93%]
+tests/unit/test_models_and_schemas.py::test_cycle_reading_rejects_unknown_field PASSED [ 95%]
+tests/unit/test_models_and_schemas.py::test_engine_history_requires_increasing_cycles PASSED [ 96%]
+tests/unit/test_models_and_schemas.py::test_authenticate_and_token PASSED [ 98%]
+tests/unit/test_models_and_schemas.py::test_short_secret_is_rejected PASSED [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.11.18-final-0 _______________
+Name                                 Stmts   Miss  Cover
+--------------------------------------------------------
+app/__init__.py                          0      0   100%
+app/api/__init__.py                      0      0   100%
+app/api/routes.py                       82     11    87%
+app/core/__init__.py                     0      0   100%
+app/core/config.py                      24      0   100%
+app/core/security.py                    42      2    95%
+app/main.py                             50      3    94%
+app/models/__init__.py                   0      0   100%
+app/models/orm.py                        1      0   100%
+app/schemas/__init__.py                  0      0   100%
+app/schemas/prediction.py              106      0   100%
+app/services/__init__.py                 0      0   100%
+app/services/model_service.py           58      7    88%
+app/services/monitoring_service.py      31      4    87%
+src/__init__.py                          0      0   100%
+src/data/__init__.py                     0      0   100%
+src/data/bootstrap.py                   24     24     0%
+src/data/db.py                          81      1    99%
+src/data/eda.py                         74     74     0%
+src/data/ingest.py                      56     19    66%
+src/data/split.py                       14      0   100%
+src/data/validation.py                  37      1    97%
+src/evaluation/__init__.py               0      0   100%
+src/evaluation/explain.py               21     21     0%
+src/evaluation/metrics.py               66      5    92%
+src/evaluation/plots.py                 74      6    92%
+src/features/__init__.py                 0      0   100%
+src/features/build.py                   43     43     0%
+src/features/pipeline.py                69      3    96%
+src/features/preprocessing.py           72      1    99%
+src/features/windowing.py               38      0   100%
+src/inference/__init__.py                0      0   100%
+src/inference/predictor.py             118      7    94%
+src/inference/pyfunc.py                 32     32     0%
+src/monitoring/__init__.py               0      0   100%
+src/monitoring/drift.py                 80      9    89%
+src/monitoring/reference.py             35     13    63%
+src/training/__init__.py                 0      0   100%
+src/training/data.py                    26      8    69%
+src/training/dl.py                     100     15    85%
+src/training/ml.py                      86      0   100%
+src/training/networks.py                44      1    98%
+src/training/tracking.py                18     18     0%
+src/utils/__init__.py                    0      0   100%
+src/utils/config.py                     68      0   100%
+src/utils/logging.py                    27      8    70%
+src/utils/repro.py                      26      7    73%
+--------------------------------------------------------
+TOTAL                                 1723    343    80%
+============================= 61 passed in 23.81s ==============================

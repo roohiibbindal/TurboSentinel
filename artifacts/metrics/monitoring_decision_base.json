@@ -1,0 +1,10 @@
+{
+  "model_version": "20261207072827",
+  "champion": "logistic_regression",
+  "alerting_batches": [
+    "week-04",
+    "week-05"
+  ],
+  "retraining_recommended": true,
+  "reason": "feature/prediction drift above alert threshold with measured performance drop"
+}
